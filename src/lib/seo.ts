@@ -1,9 +1,20 @@
 import type { Metadata } from "next";
 
 export const SITE_NAME = "Ахтубинск · Аналитика";
-export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"
-).replace(/\/+$/, "");
+
+/**
+ * Публичный адрес сайта. На Vercel, если `NEXT_PUBLIC_SITE_URL` не задан,
+ * берём системный домен деплоя, чтобы canonical и sitemap не указывали на localhost.
+ */
+const ENV_SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : process.env.VERCEL_URL
+      ? `https://${process.env.VERCEL_URL}`
+      : "");
+
+export const SITE_URL = (ENV_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
 
 export const SITE_DESCRIPTION =
   "Аналитика аудитории, поискового спроса и бизнес-ниш Ахтубинска: мониторинг открытых источников, оценка ниш в информационных услугах и маркетинге.";

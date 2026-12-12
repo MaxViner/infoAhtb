@@ -2,10 +2,12 @@ import "server-only";
 
 import { DatabaseSync } from "node:sqlite";
 import { existsSync, mkdirSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { CITY, QUERY_SEED } from "./seed-data";
 import { NICHE_SEED } from "./seed-niches";
 import { AUDIENCE_SEED, SOURCE_SEED } from "./seed-audience-sources";
+import snapshot from "./seed-snapshot.json";
 
 const globalForDb = globalThis as unknown as {
   __ahtubinskDb?: DatabaseSync;
@@ -188,6 +190,42 @@ function nowIso() {
   return new Date().toISOString();
 }
 
+/**
+ * Снапшот реальных данных (см. scripts/export-snapshot.mjs). Нужен, чтобы
+ * serverless-деплой стартовал с наполненными запросами и сигналами.
+ */
+type SnapshotData = {
+  queries: Array<{
+    id: string;
+    query: string;
+    cluster: string;
+    intent: string;
+    volume: number;
+    growth: number;
+    competition: number;
+    seasonality: string;
+    source: string;
+    confidence: string;
+    notes: string | null;
+    updated_at: string;
+  }>;
+  signals: Array<{
+    source_id: string;
+    external_id: string | null;
+    title: string;
+    url: string | null;
+    summary: string | null;
+    published_at: string | null;
+    fetched_at: string;
+    category: string;
+    keywords: string | null;
+    sentiment: number;
+    hash: string;
+  }>;
+};
+
+const SEED_SNAPSHOT = snapshot as unknown as SnapshotData;
+
 function insertBaseData(db: DatabaseSync) {
   const ts = nowIso();
 
@@ -196,7 +234,9 @@ function insertBaseData(db: DatabaseSync) {
       (id, name, type, url, category, enabled, schedule, config, notes, last_status, created_at, updated_at)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'never', ?, ?)
   `);
+  const knownSources = new Set<string>();
   for (const source of SOURCE_SEED) {
+    knownSources.add(source.id);
     insertSource.run(
       source.id,
       source.name,
@@ -232,6 +272,30 @@ function insertBaseData(db: DatabaseSync) {
       item.notes ?? null,
       ts
     );
+  }
+
+  let snapshotQueries = 0;
+  const insertSnapshotQuery = db.prepare(`
+    INSERT OR IGNORE INTO queries
+      (id, query, cluster, intent, volume, growth, competition, seasonality, source, confidence, notes, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  for (const item of SEED_SNAPSHOT.queries) {
+    const result = insertSnapshotQuery.run(
+      item.id,
+      item.query,
+      item.cluster,
+      item.intent,
+      item.volume,
+      item.growth,
+      item.competition,
+      item.seasonality,
+      item.source,
+      item.confidence,
+      item.notes,
+      item.updated_at
+    );
+    if (Number(result.changes) > 0) snapshotQueries += 1;
   }
 
   const insertNiche = db.prepare(`
@@ -319,6 +383,30 @@ function insertBaseData(db: DatabaseSync) {
     }
   }
 
+  let snapshotSignals = 0;
+  const insertSignal = db.prepare(`
+    INSERT OR IGNORE INTO signals
+      (source_id, external_id, title, url, summary, published_at, fetched_at, category, keywords, sentiment, hash)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  for (const item of SEED_SNAPSHOT.signals) {
+    if (!knownSources.has(item.source_id)) continue;
+    const result = insertSignal.run(
+      item.source_id,
+      item.external_id,
+      item.title,
+      item.url,
+      item.summary,
+      item.published_at,
+      item.fetched_at,
+      item.category,
+      item.keywords,
+      item.sentiment,
+      item.hash
+    );
+    if (Number(result.changes) > 0) snapshotSignals += 1;
+  }
+
   const insertSetting = db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)");
   insertSetting.run("city", JSON.stringify(CITY));
   insertSetting.run("scoring", JSON.stringify({
@@ -332,7 +420,7 @@ function insertBaseData(db: DatabaseSync) {
 
   db.prepare(
     "INSERT INTO activity_log (at, actor, action, detail) VALUES (?, 'system', 'seed', ?)"
-  ).run(ts, `Загружены базовые данные: ${QUERY_SEED.length} запросов, ${NICHE_SEED.length} ниш, ${SOURCE_SEED.length} источников`);
+  ).run(ts, `Загружены базовые данные: ${QUERY_SEED.length} запросов, ${NICHE_SEED.length} ниш, ${SOURCE_SEED.length} источников, снапшот: +${snapshotQueries} запросов, +${snapshotSignals} сигналов`);
 }
 
 /**
@@ -398,9 +486,16 @@ function applyContentMigrations(db: DatabaseSync) {
 export function getDb(): DatabaseSync {
   if (globalForDb.__ahtubinskDb) return withPlainRows(globalForDb.__ahtubinskDb);
 
+  /**
+   * Локально и в Docker база лежит в `data/` (или `DATA_DIR`). На serverless
+   * (Vercel) файловая система только для чтения, кроме `os.tmpdir()`, поэтому
+   * база создаётся и засеивается при холодном старте функции.
+   */
   const dataDir = process.env.DATA_DIR
     ? path.resolve(process.env.DATA_DIR)
-    : path.join(process.cwd(), "data");
+    : process.env.VERCEL
+      ? path.join(os.tmpdir(), "ahtubinsk-data")
+      : path.join(process.cwd(), "data");
   if (!existsSync(dataDir)) mkdirSync(dataDir, { recursive: true });
 
   const file = path.join(dataDir, "ahtubinsk.db");

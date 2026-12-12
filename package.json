@@ -2,13 +2,18 @@
   "name": "ahtubinsk-analytics",
   "version": "1.0.0",
   "private": true,
+  "engines": {
+    "node": "24.x"
+  },
   "description": "Аналитическая платформа мониторинга бизнес-ниш и информационного спроса города Ахтубинск",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
+    "postbuild": "node scripts/copy-static.mjs",
+    "start": "node --env-file-if-exists=.env.local .next/standalone/server.js",
     "typecheck": "tsc --noEmit",
-    "refresh": "node scripts/refresh.mjs"
+    "refresh": "node scripts/refresh.mjs",
+    "snapshot": "node scripts/export-snapshot.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.548.0",

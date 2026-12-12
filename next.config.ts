@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
+// На Vercel сборка идёт своим рантаймом, standalone-вывод ему не нужен.
 const nextConfig: NextConfig = {
-  output: "standalone",
+  output: process.env.VERCEL ? undefined : "standalone",
   poweredByHeader: false,
   compress: true,
   serverExternalPackages: [],
