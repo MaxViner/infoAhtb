@@ -393,7 +393,7 @@ export default async function DashboardPage() {
           <div className="max-w-2xl">
             <Badge tone="amber"><Sparkles size={11} /> premium</Badge>
             <h2 className="mt-2 text-[17px] font-semibold leading-tight text-white md:text-[20px]">
-              Разбор нишы под запуск: конкуренты, клиенты и контакты
+              Разбор ниши под запуск: конкуренты, клиенты и контакты
             </h2>
             <p className="mt-1.5 text-[12px] leading-relaxed text-slate-400">
               Углублённый playbook по SEO-услугам: кому продавать в Ахтубинске, кто уже на рынке, где брать

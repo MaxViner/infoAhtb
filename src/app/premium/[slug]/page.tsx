@@ -341,7 +341,7 @@ export default async function PremiumPlaybookPage({
         <SectionHeader
           eyebrow="Упаковка"
           title="Пакеты и ориентиры по цене"
-          description="Модельные диапазоны для малого города. Итог зависит от нишы, конкуренции и объёма работ."
+          description="Модельные диапазоны для малого города. Итог зависит от ниши, конкуренции и объёма работ."
           action={<Badge tone="amber"><CircleDollarSign size={11} /> модель</Badge>}
         />
         <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">

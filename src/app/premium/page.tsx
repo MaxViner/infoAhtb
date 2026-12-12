@@ -256,8 +256,8 @@ export default function PremiumPage() {
             <span className="flex items-start gap-2">
               <Handshake size={13} className="mt-0.5 shrink-0" />
               <span>
-                Нужен разбор другой нишы или индивидуальный аудит под ваш бизнес? Напишите через раздел{" "}
-                <Link href="/methodology" className="link">«Методология»</Link> — мы добавим нишу в очередь.
+                Нужен разбор другой ниши или индивидуальный аудит под ваш бизнес? Форма заявки и индивидуальные
+                разборы появятся в следующем обновлении сервиса.
               </span>
             </span>
           </InfoNote>
@@ -300,10 +300,10 @@ export default function PremiumPage() {
 
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.025] px-4 py-3">
         <span className="flex items-center gap-1.5 text-[11px] text-slate-400">
-          <Sparkles size={12} className="text-amber-300" /> Premium-разборы входят в аналитическую подписку сервиса.
+          <Sparkles size={12} className="text-amber-300" /> Premium-разборы — часть аналитического сервиса. Индивидуальные консультации планируются отдельным продуктом.
         </span>
         <Link href="/premium/seo" className="flex items-center gap-1 text-[11.5px] font-semibold text-emerald-300">
-          Начать с SEO-нишы <ArrowRight size={12} />
+          Начать с SEO-ниши <ArrowRight size={12} />
         </Link>
       </div>
     </div>
