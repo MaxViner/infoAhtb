@@ -387,6 +387,25 @@ export default async function DashboardPage() {
         </Card>
       </div>
 
+      <Card className="relative overflow-hidden p-4 md:p-5">
+        <div className="pointer-events-none absolute -right-16 -top-20 h-52 w-52 rounded-full bg-amber-300/10 blur-3xl" />
+        <div className="relative flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="max-w-2xl">
+            <Badge tone="amber"><Sparkles size={11} /> premium</Badge>
+            <h2 className="mt-2 text-[17px] font-semibold leading-tight text-white md:text-[20px]">
+              Разбор нишы под запуск: конкуренты, клиенты и контакты
+            </h2>
+            <p className="mt-1.5 text-[12px] leading-relaxed text-slate-400">
+              Углублённый playbook по SEO-услугам: кому продавать в Ахтубинске, кто уже на рынке, где брать
+              публичные контакты, какие пакеты и цены использовать и что делать первые 90 дней.
+            </p>
+          </div>
+          <Link href="/premium/seo" className="btn btn-primary shrink-0 px-3 py-2 text-[12px]">
+            Открыть SEO-playbook <ArrowRight size={13} />
+          </Link>
+        </div>
+      </Card>
+
       <Card className="p-4 md:p-5">
         <SectionHeader
           eyebrow="Быстрый вход"
