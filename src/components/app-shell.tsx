@@ -153,7 +153,7 @@ export default function AppShell({
             </button>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
-                <h1 className="truncate text-[17px] font-semibold tracking-tight text-white md:text-[19px]">{meta.title}</h1>
+                <p className="truncate text-[17px] font-semibold tracking-tight text-white md:text-[19px]">{meta.title}</p>
                 <span className="hidden rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-slate-400 sm:inline">
                   live
                 </span>

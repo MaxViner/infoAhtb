@@ -162,7 +162,7 @@ export default async function PremiumPlaybookPage({
         <StatCard label="Клиентские сегменты" value={`${playbook.segments.length}`} hint="кому продавать" icon={<Users size={15} />} />
         <StatCard label="Конкуренты" value={`${playbook.competitors.length}`} hint="типы игроков" icon={<Building2 size={15} />} accent="cyan" />
         <StatCard label="Пакеты услуг" value={`${playbook.packages.length}`} hint="от аудита до сопровождения" icon={<Layers size={15} />} accent="violet" />
-        <StatCard label="План запуска" value="90 дней" hint="4 этапа с метриками" icon={<Rocket size={15} />} accent="amber" />
+        <StatCard label="План запуска" value={playbook.planLabel ?? "90 дней"} hint={`${playbook.roadmap.length} этапов с метриками`} icon={<Rocket size={15} />} accent="amber" />
       </div>
 
       <Card className="p-4 md:p-5">
@@ -219,7 +219,7 @@ export default async function PremiumPlaybookPage({
         <SectionHeader
           eyebrow="Позиционирование"
           title="За что вам будут платить"
-          description="Оффер должен опираться на боль клиента и локальный контекст, а не на список SEO-инструментов."
+          description={playbook.positioning.note ?? "Оффер должен опираться на боль клиента и локальный контекст, а не на список инструментов."}
           action={<Badge><Compass size={11} /> стратегия</Badge>}
         />
         <div className="mt-3 grid gap-3 lg:grid-cols-[1.2fr_1fr]">
@@ -253,6 +253,68 @@ export default async function PremiumPlaybookPage({
           </div>
         </div>
       </Card>
+
+      {playbook.beginnerPath && (
+        <Card className="p-4 md:p-5">
+          <SectionHeader
+            eyebrow="С нуля"
+            title="Маршрут входа в нишу: 8 этапов"
+            description="Для человека без опыта: что делать по порядку, какой результат должен получиться и какую ошибку чаще всего совершают на этом шаге."
+            action={<Badge tone="mint"><Compass size={11} /> пошагово</Badge>}
+          />
+          <div className="mt-4 grid gap-3 md:grid-cols-2">
+            {playbook.beginnerPath.map((stage, index) => (
+              <div key={stage.stage} className="relative rounded-2xl border border-white/8 bg-white/[0.025] p-3.5">
+                <span className="absolute right-3 top-3 text-[24px] font-semibold leading-none text-white/5">{index + 1}</span>
+                <p className="text-[12.5px] font-semibold text-slate-100">{stage.stage}</p>
+                <p className="mt-0.5 text-[9.5px] uppercase tracking-[0.12em] text-cyan-300">{stage.duration}</p>
+                <p className="mt-1.5 text-[10.5px] leading-relaxed text-slate-400">
+                  <span className="text-slate-500">Цель:</span> {stage.goal}
+                </p>
+                <ul className="mt-2 space-y-1">
+                  {stage.steps.map((step) => (
+                    <li key={step} className="flex items-start gap-1.5 text-[10px] leading-relaxed text-slate-400">
+                      <CheckCircle2 size={10} className="mt-0.5 shrink-0 text-emerald-300" /> {step}
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-2 rounded-lg bg-emerald-300/[0.06] px-2 py-1.5 text-[9.5px] leading-relaxed text-emerald-200/80">
+                  Результат: {stage.result}
+                </p>
+                <p className="mt-1.5 rounded-lg bg-rose-300/[0.05] px-2 py-1.5 text-[9.5px] leading-relaxed text-rose-200/70">
+                  Ошибка: {stage.mistake}
+                </p>
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
+
+      {playbook.firstDays && (
+        <Card className="p-4 md:p-5">
+          <SectionHeader
+            eyebrow="Первые две недели"
+            title="Что делать каждый день"
+            description="Конкретный план на 14 дней, если вы начинаете с нуля и ещё не работали в SMM."
+            action={<Badge tone="amber"><Clock3 size={11} /> 14 дней</Badge>}
+          />
+          <div className="mt-4 grid gap-2 md:grid-cols-2 xl:grid-cols-3">
+            {playbook.firstDays.map((day) => (
+              <div key={day.day} className="rounded-xl border border-white/8 bg-white/[0.02] p-3">
+                <div className="flex items-baseline justify-between gap-2">
+                  <p className="text-[11px] font-semibold text-slate-200">{day.day}</p>
+                  <span className="text-[9px] uppercase tracking-[0.12em] text-cyan-300/80">{day.focus}</span>
+                </div>
+                <ul className="mt-1.5 space-y-0.5">
+                  {day.tasks.map((task) => (
+                    <li key={task} className="text-[10px] leading-relaxed text-slate-400">• {task}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
 
       <Card className="p-4 md:p-5">
         <SectionHeader
@@ -365,6 +427,54 @@ export default async function PremiumPlaybookPage({
         </div>
       </Card>
 
+      {(playbook.toolkit || playbook.metrics) && (
+        <div className="grid gap-5 xl:grid-cols-2">
+          {playbook.toolkit && (
+            <Card className="p-4 md:p-5">
+              <SectionHeader
+                eyebrow="Инструменты"
+                title="Минимальный набор для старта"
+                description="Без этого не обойтись в первый месяц. Всё остальное можно добавить позже."
+                action={<Badge tone="mint"><Layers size={11} /> {playbook.toolkit.length}</Badge>}
+              />
+              <div className="mt-3 space-y-2">
+                {playbook.toolkit.map((tool) => (
+                  <div key={tool.name} className="flex items-start justify-between gap-3 rounded-xl border border-white/8 bg-white/[0.02] px-3 py-2.5">
+                    <div>
+                      <p className="text-[11px] font-semibold text-slate-200">{tool.name}</p>
+                      <p className="mt-0.5 text-[10px] leading-relaxed text-slate-400">{tool.purpose}</p>
+                    </div>
+                    <span className="shrink-0 rounded-full bg-white/5 px-1.5 py-0.5 text-[9px] text-slate-400">{tool.price}</span>
+                  </div>
+                ))}
+              </div>
+            </Card>
+          )}
+          {playbook.metrics && (
+            <Card className="p-4 md:p-5">
+              <SectionHeader
+                eyebrow="Метрики"
+                title="Что считать с первого дня"
+                description="Показывайте клиенту не лайки, а путь от просмотра до заявки. Ориентиры — для малого города."
+                action={<Badge tone="cyan"><BarChart3 size={11} /> {playbook.metrics.length}</Badge>}
+              />
+              <div className="mt-3 space-y-2">
+                {playbook.metrics.map((metric) => (
+                  <div key={metric.name} className="rounded-xl border border-white/8 bg-white/[0.02] px-3 py-2.5">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <p className="text-[11px] font-semibold text-slate-200">{metric.name}</p>
+                      <span className="shrink-0 rounded-full bg-emerald-300/10 px-1.5 py-0.5 text-[9px] text-emerald-200">{metric.benchmark}</span>
+                    </div>
+                    <p className="mt-0.5 font-mono text-[9.5px] text-cyan-300/80">{metric.formula}</p>
+                    <p className="mt-0.5 text-[9.5px] leading-relaxed text-slate-500">{metric.note}</p>
+                  </div>
+                ))}
+              </div>
+            </Card>
+          )}
+        </div>
+      )}
+
       <Card className="p-4 md:p-5">
         <SectionHeader
           eyebrow="База клиентов"
@@ -449,11 +559,11 @@ export default async function PremiumPlaybookPage({
       <Card className="p-4 md:p-5">
         <SectionHeader
           eyebrow="Запуск"
-          title="План на 90 дней"
-          description="Четыре этапа с конкретными действиями и метрикой перехода."
+          title={`План запуска: ${playbook.planLabel ?? "90 дней"}`}
+          description={`${playbook.roadmap.length} этапов с конкретными действиями и метрикой перехода.`}
           action={<Badge tone="mint"><Rocket size={11} /> пошагово</Badge>}
         />
-        <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+        <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {playbook.roadmap.map((step, index) => (
             <div key={step.period} className="relative rounded-2xl border border-white/8 bg-white/[0.025] p-3.5">
               <span className="absolute right-3 top-3 text-[24px] font-semibold leading-none text-white/5">{index + 1}</span>
@@ -494,9 +604,13 @@ export default async function PremiumPlaybookPage({
           <div className="mt-3">
             <p className="label">Структура выручки на 90-й день</p>
             <div className="mt-2 space-y-2">
-              <ProgressLine label="Локальное SEO" value={55} color="#33e0a1" />
-              <ProgressLine label="Сайты и лендинги" value={25} color="#35d6ec" />
-              <ProgressLine label="Контент и автоматизация" value={20} color="#a78bfa" />
+              {(playbook.revenueMix ?? [
+                { label: "Локальное SEO", value: 55, color: "#33e0a1" },
+                { label: "Сайты и лендинги", value: 25, color: "#35d6ec" },
+                { label: "Контент и автоматизация", value: 20, color: "#a78bfa" }
+              ]).map((line) => (
+                <ProgressLine key={line.label} label={line.label} value={line.value} color={line.color} />
+              ))}
             </div>
           </div>
         </Card>
@@ -518,6 +632,26 @@ export default async function PremiumPlaybookPage({
           </div>
         </Card>
       </div>
+
+      {playbook.mistakes && (
+        <Card className="p-4 md:p-5">
+          <SectionHeader
+            eyebrow="Ошибки"
+            title="На чём новички теряют деньги и клиентов"
+            description="Каждый пункт — реальная причина, по которой проект закрывают через месяц. Сверяйтесь перед стартом."
+            action={<Badge tone="amber"><AlertTriangle size={11} /> {playbook.mistakes.length}</Badge>}
+          />
+          <div className="mt-3 grid gap-2 md:grid-cols-2">
+            {playbook.mistakes.map((item) => (
+              <div key={item.mistake} className="rounded-xl border border-rose-300/15 bg-rose-300/[0.03] p-3">
+                <p className="text-[11px] font-semibold text-rose-200/90">{item.mistake}</p>
+                <p className="mt-1 text-[10px] leading-relaxed text-slate-500">Почему: {item.why}</p>
+                <p className="mt-1 text-[10px] leading-relaxed text-emerald-200/80">Как избежать: {item.fix}</p>
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
 
       <Card className="p-4 md:p-5">
         <SectionHeader

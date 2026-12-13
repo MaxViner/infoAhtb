@@ -73,12 +73,6 @@ const INSIDE = [
 
 const UPCOMING = [
   {
-    title: "SMM и контент для локального бизнеса",
-    text: "Ведение соцсетей, съёмка, контент-план и работа с отзывами для малого города.",
-    icon: <Sparkles size={15} />,
-    status: "в разработке"
-  },
-  {
     title: "Локальные медиа и реклама",
     text: "Модель городского медиа: аудитория, рекламодатели, партнёрства и монетизация.",
     icon: <Building2 size={15} />,
@@ -117,13 +111,13 @@ export default function PremiumPage() {
             </h1>
             <p className="mt-2.5 max-w-2xl text-[13px] leading-relaxed text-slate-400">
               Углублённые материалы для запуска бизнеса в Ахтубинске и районе. Внутри — конкуренты, сегменты
-              клиентов, публичные источники контактов, упаковка услуг, экономика и пошаговый план на 90 дней.
-              Начинаем с SEO-услуг: это ниша с низким порогом входа и понятным спросом.
+              клиентов, публичные источники контактов, упаковка услуг, экономика и пошаговый план запуска.
+              Приоритет — SMM: по нашей аналитике это самая перспективная ниша с низкой конкуренцией.
             </p>
           </div>
           <div className="grid shrink-0 grid-cols-2 gap-2">
             <Mini icon={<Gem size={13} />} value={`${playbooks.length}`} label="playbook" />
-            <Mini icon={<Clock3 size={13} />} value="90" label="дней до старта" />
+            <Mini icon={<Clock3 size={13} />} value="180" label="дней до старта" />
             <Mini icon={<Users size={13} />} value="8" label="сегментов" />
             <Mini icon={<ShieldCheck size={13} />} value="open" label="данные" />
           </div>
@@ -138,16 +132,16 @@ export default function PremiumPage() {
           icon={<BookOpenCheck size={15} />}
         />
         <StatCard
-          label="Первый выпуск"
-          value="SEO"
-          hint="локальное продвижение и сайты"
-          icon={<Search size={15} />}
+          label="Приоритет"
+          value="SMM"
+          hint="самая перспективная ниша"
+          icon={<Sparkles size={15} />}
           accent="cyan"
         />
         <StatCard
           label="Горизонт запуска"
-          value="90 дней"
-          hint="от проверки спроса до кейса"
+          value="до 180 дней"
+          hint="от новичка до конвейера"
           icon={<Clock3 size={15} />}
           accent="violet"
         />
@@ -176,7 +170,9 @@ export default function PremiumPage() {
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <Badge tone="mint"><Search size={11} /> {playbook.title}</Badge>
+                  <Badge tone="mint">
+                    {playbook.slug === "smm" ? <Sparkles size={11} /> : <Search size={11} />} {playbook.title}
+                  </Badge>
                   <h2 className="mt-3 text-[20px] font-semibold leading-tight text-white md:text-[24px]">
                     {playbook.h1}
                   </h2>
@@ -302,8 +298,8 @@ export default function PremiumPage() {
         <span className="flex items-center gap-1.5 text-[11px] text-slate-400">
           <Sparkles size={12} className="text-amber-300" /> Premium-разборы — часть аналитического сервиса. Индивидуальные консультации планируются отдельным продуктом.
         </span>
-        <Link href="/premium/seo" className="flex items-center gap-1 text-[11.5px] font-semibold text-emerald-300">
-          Начать с SEO-ниши <ArrowRight size={12} />
+        <Link href="/premium/smm" className="flex items-center gap-1 text-[11.5px] font-semibold text-emerald-300">
+          Начать с SMM-ниши <ArrowRight size={12} />
         </Link>
       </div>
     </div>
